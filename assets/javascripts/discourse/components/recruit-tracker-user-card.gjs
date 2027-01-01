@@ -206,12 +206,13 @@ export default class RecruitTrackerUserCard extends Component {
           >
             <form.Field
               @name="note"
+              @type="textarea"
               @title={{i18n "discourse_recruit_tracker.notes.add"}}
               @format="full"
               @validation="length:0,2000"
               as |field|
             >
-              <field.Textarea rows="4" />
+              <field.Control rows="4" />
             </form.Field>
             <form.Actions>
               <form.Submit

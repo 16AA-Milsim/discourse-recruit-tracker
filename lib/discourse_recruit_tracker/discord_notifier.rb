@@ -10,7 +10,7 @@ module DiscourseRecruitTracker
       return if webhook_url.blank?
 
       Jobs.enqueue(
-        :discourse_recruit_tracker_notify_discord,
+        ::Jobs::DiscourseRecruitTracker::NotifyDiscord,
         user_id: user.id,
         actor_id: actor.id,
         previous_status: previous_status,
