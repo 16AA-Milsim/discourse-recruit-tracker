@@ -130,12 +130,13 @@ export default class RecruitTrackerAddUserModal extends Component {
         >
           <form.Field
             @name="username"
+            @type="custom"
             @title={{i18n "discourse_recruit_tracker.manual.user_label"}}
             @validation="required"
             @format="full"
             as |field|
           >
-            <field.Custom>
+            <field.Control>
               <UserChooser
                 @value={{field.value}}
                 @onChange={{field.set}}
@@ -149,7 +150,7 @@ export default class RecruitTrackerAddUserModal extends Component {
                   )
                 }}
               />
-            </field.Custom>
+            </field.Control>
           </form.Field>
         </Form>
       </:body>

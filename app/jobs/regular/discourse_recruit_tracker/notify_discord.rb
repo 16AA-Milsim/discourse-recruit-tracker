@@ -15,10 +15,10 @@ module Jobs
 
         payload = build_payload(user, actor, args[:previous_status], args[:new_status])
 
-        Excon.post(
-          webhook_url,
-          body: payload.to_json,
-          headers: { "Content-Type" => "application/json" },
+        FinalDestination::HTTP.post(
+          URI(webhook_url),
+          payload.to_json,
+          { "Content-Type" => "application/json" },
         )
       rescue => e
         Rails.logger.warn(
