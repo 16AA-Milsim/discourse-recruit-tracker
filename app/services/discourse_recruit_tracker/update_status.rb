@@ -42,7 +42,7 @@ module DiscourseRecruitTracker
       status = params.status.presence
       return if DiscourseRecruitTracker::StatusConfig.valid_status?(status)
 
-      context.fail!(error: I18n.t("discourse_recruit_tracker.errors.invalid_status"))
+      fail!(I18n.t("discourse_recruit_tracker.errors.invalid_status"))
     end
 
     def apply_status(user:, guardian:, params:)

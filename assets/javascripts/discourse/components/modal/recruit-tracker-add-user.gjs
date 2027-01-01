@@ -10,6 +10,14 @@ import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 import UserChooser from "select-kit/components/user-chooser";
+import RecruitTrackerUserChooserRow from "../recruit-tracker-user-chooser-row";
+
+/** User chooser whose rows show the rank prefix. */
+class RankedUserChooser extends UserChooser {
+  modifyComponentForRow() {
+    return RecruitTrackerUserChooserRow;
+  }
+}
 
 /**
  * @component recruit-tracker-add-user
@@ -137,11 +145,10 @@ export default class RecruitTrackerAddUserModal extends Component {
             as |field|
           >
             <field.Control>
-              <UserChooser
+              <RankedUserChooser
                 @value={{field.value}}
                 @onChange={{field.set}}
                 @options={{hash
-                  componentForRow="recruit-tracker-user-chooser-row"
                   groupMembersOf=this.allowedGroupNames
                   maximum=1
                   excludeCurrentUser=false

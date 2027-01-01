@@ -47,6 +47,10 @@ module DiscourseRecruitTracker
     end
 
     def apply(user:, params:)
+      # fail! marks the step named after the calling method, so it has to be called from here.
+      error = params.enabled ? enable_error(user) : disable_error(user)
+      fail!(error) if error
+
       if params.enabled
         apply_enable(user)
       else
@@ -56,19 +60,23 @@ module DiscourseRecruitTracker
       context[:user] = user
     end
 
-    def apply_enable(user)
-      unless allowed_manual_user?(user)
-        context.fail!(error: I18n.t("discourse_recruit_tracker.errors.manual_group_required"))
-        return
+    def enable_error(user)
+      if !allowed_manual_user?(user)
+        I18n.t("discourse_recruit_tracker.errors.manual_group_required")
+      elsif recruit_group_member?(user)
+        I18n.t("discourse_recruit_tracker.errors.manual_already_recruit")
       end
+    end
 
+    def disable_error(user)
       if recruit_group_member?(user)
-        context.fail!(
-          error: I18n.t("discourse_recruit_tracker.errors.manual_already_recruit"),
-        )
-        return
+        I18n.t("discourse_recruit_tracker.errors.manual_cannot_remove_recruit")
+      elsif !manual_tracker?(user)
+        I18n.t("discourse_recruit_tracker.errors.manual_not_tracked")
       end
+    end
 
+    def apply_enable(user)
       if manual_tracker?(user)
         context[:changed] = false
         return
@@ -85,18 +93,6 @@ module DiscourseRecruitTracker
     end
 
     def apply_disable(user)
-      if recruit_group_member?(user)
-        context.fail!(
-          error: I18n.t("discourse_recruit_tracker.errors.manual_cannot_remove_recruit"),
-        )
-        return
-      end
-
-      unless manual_tracker?(user)
-        context.fail!(error: I18n.t("discourse_recruit_tracker.errors.manual_not_tracked"))
-        return
-      end
-
       user.custom_fields.delete(DiscourseRecruitTracker::MANUAL_FIELD)
       user.save_custom_fields
 
